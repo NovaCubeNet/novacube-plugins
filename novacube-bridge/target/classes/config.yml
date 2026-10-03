@@ -1,0 +1,26 @@
+# NovaCube Bridge — Konfiguration
+#
+# WICHTIG: Diese Datei enthält den Auth-Token. NIEMALS öffentlich machen
+# oder committen. Der Token gibt Vollzugriff auf alle Spieler-Inventare
+# und die Konsole dieses Servers.
+#
+# Beim ersten Start wird die Datei automatisch angelegt. Der Token wird
+# einmal generiert und bleibt stabil bis zum Plugin-Reinstall.
+
+http:
+  # Auf welchem Loopback-Port der HTTP-Server läuft. Der NovaCube-Agent
+  # erwartet den Port aus der token.txt — ändere ihn nur, wenn du auch
+  # den Agent entsprechend konfigurierst.
+  port: 8765
+
+auth:
+  # Wird beim ersten Start automatisch generiert (Base64, 192 Bit).
+  # Manuelles Ändern möglich, dann muss der Agent die neue Datei lesen.
+  token: ""
+
+# Snapshot-Cache Refresh in Ticks (20 = 1 Sekunde). Wie oft der Server
+# die Online-Spieler neu captured, damit das Dashboard auch nach
+# Disconnect frische Daten hat. 200 (=10s) ist ein guter Default —
+# öfter belastet den Server, seltener veraltete Daten.
+refresh:
+  intervalTicks: 200

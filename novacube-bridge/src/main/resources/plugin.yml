@@ -1,0 +1,30 @@
+name: NovaCubeBridge
+version: ${project.version}
+main: net.novacube.bridge.NovaCubeBridge
+api-version: '1.21'
+author: NovaCube
+description: Brücke zwischen Minecraft-Server und NovaCube-Dashboard.
+  Ermöglicht Inventar-/Ender-Chest-Inspektion und mehr.
+load: STARTUP
+depend: []
+softdepend: []
+
+# Permissions:
+#  - novacube.bridge.bypass  — erlaubt Zugriff auf Inventar-Endpoints
+#                               ohne gültigen Auth-Token (nur für lokale
+#                               Tests; in Produktion deaktiviert)
+
+commands:
+  novacube-bridge:
+    description: "NovaCube Bridge Verwaltungs-Befehle"
+    aliases: [ncb]
+    usage: "/novacube-bridge <status|reload|token>"
+    permission: novacube.bridge.admin
+
+permissions:
+  novacube.bridge.admin:
+    description: "Erlaubt Bridge-Konfig-Befehle"
+    default: op
+  novacube.bridge.bypass:
+    description: "Erlaubt API-Zugriff ohne Auth-Token (nur für Tests)"
+    default: false
