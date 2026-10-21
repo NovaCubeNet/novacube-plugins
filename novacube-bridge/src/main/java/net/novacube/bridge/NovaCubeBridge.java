@@ -77,9 +77,11 @@ public class NovaCubeBridge extends JavaPlugin {
             getLogger().warning("Konnte token.txt nicht schreiben: " + e.getMessage());
         }
 
-        // Snapshot-Cache initialisieren
+        // Snapshot-Cache initialisieren (lädt gespeicherte Snapshots von
+        // der Platte — offline Spieler behalten so ihr Inventar über
+        // Server-Restarts hinweg)
         // Refresh alle 10s (= 200 Ticks) — frische Daten für offline Spieler
-        this.cache = new SnapshotCache(200L);
+        this.cache = new SnapshotCache(200L, getDataFolder(), this.gson, this);
 
         // Event-Listener registrieren
         Bukkit.getPluginManager().registerEvents(cache, this);
@@ -111,7 +113,9 @@ public class NovaCubeBridge extends JavaPlugin {
     @Override
     public void onDisable() {
         if (httpServer != null) httpServer.stop();
-        if (cache != null) cache.clear();
+        if (cache != null) {
+            cache.shutdown(); // wartet auf offene Snapshot-Schreibvorgänge, leert dann den RAM
+        }
     }
 
     public Gson getGson() { return gson; }

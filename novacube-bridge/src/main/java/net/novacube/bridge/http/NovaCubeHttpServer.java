@@ -144,7 +144,7 @@ public class NovaCubeHttpServer {
                     if (forceRefresh && p != null) cache.forceRefresh(p);
                     var snap = cache.getInventory(uuid);
                     if (snap == null) {
-                        return "{\"error\":\"no snapshot — player has never been on this server since last restart\"}";
+                        return "{\"error\":\"no snapshot — der Spieler war seit der Plugin-Installation noch nie auf diesem Server\"}";
                     }
                     return plugin.getGson().toJson(snap);
                 }).get(5, TimeUnit.SECONDS);
@@ -181,7 +181,7 @@ public class NovaCubeHttpServer {
                 json = Bukkit.getScheduler().callSyncMethod(plugin, () -> {
                     var snap = cache.getEnderChest(uuid);
                     if (snap == null) {
-                        return "{\"error\":\"no snapshot — player has never been on this server since last restart\"}";
+                        return "{\"error\":\"no snapshot — der Spieler war seit der Plugin-Installation noch nie auf diesem Server\"}";
                     }
                     return plugin.getGson().toJson(snap);
                 }).get(5, TimeUnit.SECONDS);
