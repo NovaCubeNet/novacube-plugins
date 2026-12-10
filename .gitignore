@@ -1,0 +1,5 @@
+# Lokaler Release-State (release.ps1)
+.last-version
+
+# Build-Ausgabe
+novacube-bridge/target/
