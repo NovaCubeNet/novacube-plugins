@@ -1,0 +1,115 @@
+name: Bridge Release
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'novacube-bridge/**'
+      - '.github/workflows/release.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout plugin source
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+
+      - name: Build Bridge JAR
+        run: mvn -B -f novacube-bridge/pom.xml package
+
+      - name: Prepare release assets
+        id: assets
+        shell: bash
+        run: |
+          set -euo pipefail
+          JAR="novacube-bridge/target/novacube-bridge-1.0.0.jar"
+          test -s "$JAR"
+          BASE_VERSION=$(grep -oPm1 '(?<=<version>)[^<]+' novacube-bridge/pom.xml)
+          BUILD_VERSION="${BASE_VERSION}+build.${{ github.run_number }}"
+          mkdir -p release/plugins/novacube-bridge
+          cp "$JAR" release/plugins/novacube-bridge/bridge.jar
+          cp "$JAR" "release/plugins/novacube-bridge/novacube-bridge-${BASE_VERSION}.jar"
+          cp novacube-bridge/target/classes/plugin.yml release/plugins/novacube-bridge/plugin.yml
+          if [ -f novacube-bridge/icon.svg ]; then
+            cp novacube-bridge/icon.svg release/plugins/novacube-bridge/icon.svg
+          fi
+          {
+            echo "$BUILD_VERSION"
+            echo "$BASE_VERSION"
+            sha256sum "$JAR" | awk '{print $1}'
+            stat -c%s "$JAR"
+          } > release/plugins/novacube-bridge/version.txt
+          echo "version=$BUILD_VERSION" >> "$GITHUB_OUTPUT"
+          echo "base_version=$BASE_VERSION" >> "$GITHUB_OUTPUT"
+
+      - name: Checkout dashboard
+        uses: actions/checkout@v4
+        with:
+          repository: NovaCubeNet/novacube-dashboard
+          token: ${{ secrets.DASHBOARD_REPO_TOKEN }}
+          path: dashboard
+          fetch-depth: 0
+
+      - name: Sync to dashboard downloads
+        shell: bash
+        run: |
+          set -euo pipefail
+          TARGET="dashboard/public/downloads/plugins/novacube-bridge"
+          mkdir -p "$TARGET"
+          cp release/plugins/novacube-bridge/*.jar "$TARGET/"
+          cp release/plugins/novacube-bridge/version.txt "$TARGET/"
+          if [ -f release/plugins/novacube-bridge/icon.svg ]; then
+            cp release/plugins/novacube-bridge/icon.svg "$TARGET/"
+          fi
+
+      - name: Create release PR
+        id: pr
+        uses: peter-evans/create-pull-request@v7
+        with:
+          token: ${{ secrets.DASHBOARD_REPO_TOKEN }}
+          path: dashboard
+          commit-message: "bridge: publish ${{ steps.assets.outputs.version }}"
+          branch: bridge-release/${{ steps.assets.outputs.version }}
+          delete-branch: true
+          title: "Bridge Release ${{ steps.assets.outputs.version }}"
+          body: |
+            Automatischer Bridge-Release aus `NovaCubeNet/novacube-plugins`.
+
+            JAR-Version: `${{ steps.assets.outputs.base_version }}`
+            Build: `${{ steps.assets.outputs.version }}`
+
+            Die JAR liegt nach dem Merge unter:
+            https://www.novacube.net/downloads/plugins/novacube-bridge/bridge.jar
+          labels: release,automated
+          add-paths: public/downloads/plugins/novacube-bridge/**
+
+      - name: Merge release PR
+        if: steps.pr.outputs.pull-request-operation == 'created' || steps.pr.outputs.pull-request-operation == 'updated'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.DASHBOARD_REPO_TOKEN }}
+        run: |
+          set -euo pipefail
+          PR="${{ steps.pr.outputs.pull-request-number }}"
+          gh pr merge "$PR" --repo NovaCubeNet/novacube-dashboard --squash --delete-branch && exit 0
+          gh pr merge "$PR" --repo NovaCubeNet/novacube-dashboard --auto --squash --delete-branch && echo "Auto-merge enabled" && exit 0
+          echo "MANUAL_MERGE_REQUIRED=https://github.com/NovaCubeNet/novacube-dashboard/pull/$PR"
+          exit 1
+
+      - name: Summary
+        if: always()
+        run: |
+          echo "Bridge ${{ steps.assets.outputs.version }} -> https://www.novacube.net/downloads/plugins/novacube-bridge/"

@@ -94,22 +94,32 @@ mvn clean package # Windows
    # → PORT=8765
    ```
 
-4. **Im NovaCube-Plugin-Store registrieren** (als Admin):
-   ```bash
-   curl -X POST -H "Authorization: Bearer $ADMIN_TOKEN" \
-        -H "Content-Type: application/json" \
-        -d '{
-          "slug":"novacube-bridge",
-          "name":"NovaCube Bridge",
-          "shortDesc":"...",
-          "jarUrl":"https://novacube.net/downloads/plugins/novacube-bridge/1.0.0.jar",
-          "fileSize":12345,
-          "sha256":"abc..."
-        }' \
-        https://api.novacube.net/api/plugins/novacube-bridge/versions
-   ```
+## Release (automatisch über GitHub Actions)
 
-5. **Im Plugin-Store auf "Veröffentlichen"** setzen — `PATCH /api/admin/plugins/novacube-bridge { "isPublished": true }`
+Ein Push auf `main`, der `novacube-bridge/**` ändert, startet den
+Workflow `.github/workflows/release.yml`:
+
+1. Maven baut die JAR mit JDK 21.
+2. Der Workflow legt sie als `bridge.jar` (immer der neueste Stand),
+   versionierte JAR-Kopie, `version.txt` (Build-Version, POM-Version,
+   SHA-256, Dateigröße) und `icon.svg` im Dashboard-Repo ab.
+3. Der Release-PR wird automatisch in `NovaCubeNet/novacube-dashboard`
+   erstellt und gemergt; Vercel veröffentlicht danach:
+   - `https://www.novacube.net/downloads/plugins/novacube-bridge/bridge.jar`
+   - `https://www.novacube.net/downloads/plugins/novacube-bridge/version.txt`
+   - `https://www.novacube.net/downloads/plugins/novacube-bridge/icon.svg`
+4. Die API liest `version.txt` beim Store-Abruf und registriert neue
+   Builds automatisch als `latestVersion`. Der Agent lädt die JAR
+   direkt von Vercel.
+
+Voraussetzung: Das Secret `DASHBOARD_REPO_TOKEN` im Plugin-Repo hat
+Schreibzugriff auf `NovaCubeNet/novacube-dashboard` (Contents + Pull
+requests).
+
+**Wichtig:** `bridge.jar` und `version.txt` stammen immer aus demselben
+Build. Eine manuelle Registrierung über `/api/uploads` ist nicht mehr
+nötig; das alte `release.ps1` bleibt nur als Fallback für den
+Notfall erhalten.
 
 ## Sicherheit
 

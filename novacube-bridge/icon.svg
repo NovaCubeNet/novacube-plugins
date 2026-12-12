@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-labelledby="title desc">
+  <title id="title">NovaCube Bridge</title>
+  <desc id="desc">Purple cube connected to a green Minecraft-style server block</desc>
+  <defs>
+    <linearGradient id="cubeTop" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#b57bff"/>
+      <stop offset="1" stop-color="#7c3aed"/>
+    </linearGradient>
+    <linearGradient id="cubeLeft" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#7c3aed"/>
+      <stop offset="1" stop-color="#4c1d95"/>
+    </linearGradient>
+    <linearGradient id="cubeRight" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#8b5cf6"/>
+      <stop offset="1" stop-color="#5b21b6"/>
+    </linearGradient>
+    <linearGradient id="grass" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#55d66b"/>
+      <stop offset="1" stop-color="#2f9e44"/>
+    </linearGradient>
+    <linearGradient id="dirt" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#9b6a3c"/>
+      <stop offset="1" stop-color="#6b4423"/>
+    </linearGradient>
+  </defs>
+  <rect width="128" height="128" rx="28" fill="#12101c"/>
+  <path d="M18 91c16-22 30-31 46-31 12 0 21 3 28 8" fill="none" stroke="#9b6dff" stroke-width="6" stroke-linecap="round"/>
+  <circle cx="18" cy="91" r="5" fill="#b57bff"/>
+  <circle cx="92" cy="68" r="5" fill="#55d66b"/>
+  <g transform="translate(18 20)">
+    <path d="M32 4 60 20 32 36 4 20Z" fill="url(#cubeTop)"/>
+    <path d="M4 20v28l28 17V37Z" fill="url(#cubeLeft)"/>
+    <path d="M60 20v28L32 65V37Z" fill="url(#cubeRight)"/>
+    <path d="M32 4 60 20 32 36 4 20Z" fill="none" stroke="#d8b4fe" stroke-opacity=".45" stroke-width="1.5"/>
+  </g>
+  <g transform="translate(72 64)">
+    <path d="M0 8h44v12H0z" fill="url(#grass)"/>
+    <path d="M0 20h44v28H0z" fill="url(#dirt)"/>
+    <path d="M4 24h6v6H4zm12 2h6v6h-6zm14-2h8v8h-8zm-8 14h6v8h-6z" fill="#5a3820" opacity=".65"/>
+    <path d="M0 8h44v4H0z" fill="#7ce68b" opacity=".8"/>
+  </g>
+</svg>
